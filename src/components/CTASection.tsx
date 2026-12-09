@@ -1,4 +1,5 @@
 import { Phone } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLang } from "@/contexts/LangContext";
 
 const CTASection = () => {
@@ -16,9 +17,9 @@ const CTASection = () => {
           <a href="tel:+998977009890" className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.97]">
             <Phone className="h-4 w-4" /> {t("cta.call")}
           </a>
-          <a href="/contacts" className="inline-flex items-center gap-2 rounded-lg border border-background/20 px-6 py-3 text-sm font-semibold text-background transition-all hover:bg-background/10 active:scale-[0.97]">
+          <Link to="/contacts" className="inline-flex items-center gap-2 rounded-lg border border-background/20 px-6 py-3 text-sm font-semibold text-background transition-all hover:bg-background/10 active:scale-[0.97]">
             {t("cta.contacts")}
-          </a>
+          </Link>
         </div>
       </div>
     </section>

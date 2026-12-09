@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ShoppingBag, Tag, Layers, ChevronRight, Loader2 } from "lucide-react";
 import { useLang } from "@/contexts/LangContext";
@@ -8,6 +8,8 @@ import Footer from "@/components/Footer";
 import FloatingTelegram from "@/components/FloatingTelegram";
 import OrderModal, { type OrderItem } from "@/components/OrderModal";
 import { useGroupedProducts } from "@/hooks/useProducts";
+import { categoryPath, productPath } from "@/lib/slug";
+import { useSeo } from "@/hooks/useSeo";
 
 const ProductDetailPage = () => {
   const { t } = useLang();
@@ -26,6 +28,37 @@ const ProductDetailPage = () => {
     () => product ? grouped.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4) : [],
     [grouped, product]
   );
+
+  const productTitle = product
+    ? (product.variants.length > 1 ? product.baseName : product.variants[0].name)
+    : "";
+  useSeo({
+    title: product ? `${productTitle} — купить в Ташкенте | Elektro-market` : "Товар — Elektro-market",
+    description: product
+      ? `${productTitle}. ${product.category}, бренд ${product.brand}. Заказ по телефону и в Telegram, доставка по Узбекистану.`
+      : undefined,
+    path: product ? productPath(product.id, product.baseName) : undefined,
+    image: product?.image?.startsWith("http") ? product.image : undefined,
+    noindex: !isLoading && !product,
+  });
+
+  useEffect(() => {
+    if (!product) return;
+    const el = document.createElement("script");
+    el.type = "application/ld+json";
+    el.id = "product-jsonld";
+    el.text = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: productTitle,
+      image: product.image,
+      brand: { "@type": "Brand", name: product.brand },
+      category: product.category,
+    });
+    document.getElementById("product-jsonld")?.remove();
+    document.head.appendChild(el);
+    return () => el.remove();
+  }, [product, productTitle]);
 
   if (isLoading) {
     return (
@@ -48,7 +81,7 @@ const ProductDetailPage = () => {
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center py-20">
             <p className="text-lg font-semibold mb-2">{t("catalog.notfound")}</p>
-            <Link to="/catalog" className="text-sm text-primary font-medium hover:underline underline-offset-4">
+            <Link to="/catalog" className="text-sm text-amber-700 font-medium hover:underline underline-offset-4">
               ← {t("product.back")}
             </Link>
           </div>
@@ -79,7 +112,7 @@ const ProductDetailPage = () => {
               <Link to="/catalog" className="hover:text-foreground transition-colors">{t("nav.catalog")}</Link>
               <ChevronRight className="h-3.5 w-3.5" />
               <Link
-                to={`/catalog?category=${encodeURIComponent(product.category)}`}
+                to={categoryPath(product.category)}
                 className="hover:text-foreground transition-colors"
               >
                 {product.category}
@@ -134,7 +167,7 @@ const ProductDetailPage = () => {
                         onClick={() => setSelectedIdx(i)}
                         className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition-all active:scale-[0.97] ${
                           i === selectedIdx
-                            ? "border-primary bg-primary/10 text-primary shadow-sm"
+                            ? "border-primary bg-primary/10 text-amber-800 shadow-sm"
                             : "border-border hover:border-primary/40 text-muted-foreground hover:text-foreground"
                         }`}
                       >
@@ -181,7 +214,7 @@ const ProductDetailPage = () => {
                 {related.map((p) => (
                   <Link
                     key={p.id}
-                    to={`/product/${p.id}`}
+                    to={productPath(p.id, p.baseName)}
                     className="group flex flex-col rounded-xl border bg-background overflow-hidden transition-all hover:shadow-lg hover:shadow-primary/5 hover:border-primary/30"
                   >
                     <div className="aspect-square overflow-hidden bg-secondary/30">

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 type Lang = "ru" | "uz";
 
@@ -14,24 +14,32 @@ const translations: Translations = {
   "nav.search": { ru: "Поиск товаров...", uz: "Mahsulotlarni qidirish..." },
 
   // TopBar
+  "topbar.more": { ru: "Ещё номера", uz: "Boshqa raqamlar" },
+  "topbar.hours": { ru: "Пн–Сб: 9:00–18:00", uz: "Du–Sha: 9:00–18:00" },
+  "nav.call": { ru: "Позвонить", uz: "Qo'ng'iroq" },
+  "tg.label": { ru: "Написать в Telegram", uz: "Telegramga yozish" },
+  "cat.count.one": { ru: "товар", uz: "mahsulot" },
+  "cat.count.few": { ru: "товара", uz: "mahsulot" },
+  "cat.count.many": { ru: "товаров", uz: "mahsulot" },
+  "footer.address": { ru: "Ташкент, ул. Уста Ширин 134а", uz: "Toshkent, Usta Shirin ko'chasi 134a" },
   "topbar.delivery": { ru: "Доставка по всему Узбекистану", uz: "O'zbekiston bo'ylab yetkazib berish" },
 
   // Hero
   "hero.badge": { ru: "Надёжный поставщик электротоваров", uz: "Ishonchli elektr mahsulotlari yetkazib beruvchi" },
-  "hero.title": { ru: "Всё для электро\u00ADмонтажа в одном месте", uz: "Elektr montaj uchun hamma narsa bir joyda" },
+  "hero.title": { ru: "Электротовары в Ташкенте: всё для электро\u00ADмонтажа", uz: "Toshkentda elektr mahsulotlari: elektr montaj uchun hamma narsa" },
   "hero.desc": { ru: "Кабельные наконечники, инструменты, измерительные приборы и низковольтная продукция от проверенных брендов.", uz: "Kabel uchlari, asboblar, o'lchov asboblari va past kuchlanishli mahsulotlar ishonchli brendlardan." },
   "hero.catalog": { ru: "Перейти в каталог", uz: "Katalogga o'tish" },
   "hero.about": { ru: "О компании", uz: "Kompaniya haqida" },
 
   // Features
-  "feat.delivery": { ru: "Быстрая доставка", uz: "Tezkor yetkazib berish" },
-  "feat.delivery.desc": { ru: "По всему Узбекистану", uz: "O'zbekiston bo'ylab" },
+  "feat.delivery": { ru: "Доставка по Узбекистану", uz: "O'zbekiston bo'ylab yetkazib berish" },
+  "feat.delivery.desc": { ru: "Ташкент и регионы", uz: "Toshkent va viloyatlar" },
   "feat.quality": { ru: "Гарантия качества", uz: "Sifat kafolati" },
   "feat.quality.desc": { ru: "Сертифицированная продукция", uz: "Sertifikatlangan mahsulotlar" },
   "feat.support": { ru: "Поддержка", uz: "Qo'llab-quvvatlash" },
-  "feat.support.desc": { ru: "Консультация специалистов", uz: "Mutaxassislar maslahati" },
-  "feat.products": { ru: "500+ товаров", uz: "500+ mahsulotlar" },
-  "feat.products.desc": { ru: "Широкий ассортимент", uz: "Keng assortiment" },
+  "feat.support.desc": { ru: "Звоните или пишите в Telegram", uz: "Qo'ng'iroq qiling yoki Telegramga yozing" },
+  "feat.products": { ru: "400+ товаров", uz: "400+ mahsulot" },
+  "feat.products.desc": { ru: "Наконечники, приборы, инструмент", uz: "Uchlik, asbob, o'lchov asboblari" },
 
   // Categories
   "cat.title": { ru: "Категории товаров", uz: "Mahsulot kategoriyalari" },
@@ -64,10 +72,20 @@ const translations: Translations = {
   "catalog.items": { ru: "товаров", uz: "mahsulot" },
   "catalog.negotiable": { ru: "Договорная", uz: "Kelishiladi" },
   "catalog.order": { ru: "Заказать", uz: "Buyurtma" },
+  "catalog.brands": { ru: "Бренды", uz: "Brendlar" },
+  "catalog.allBrands": { ru: "Все бренды", uz: "Barcha brendlar" },
+  "catalog.sort": { ru: "Сортировка", uz: "Saralash" },
+  "catalog.sort.name": { ru: "По названию", uz: "Nomi bo'yicha" },
+  "catalog.sort.nameDesc": { ru: "По названию (Я-А)", uz: "Nomi bo'yicha (Z-A)" },
+  "catalog.sort.new": { ru: "Сначала новые", uz: "Avval yangilari" },
+  "catalog.sort.variantsDesc": { ru: "Больше вариантов", uz: "Ko'proq variantlar" },
+  "catalog.suggestions": { ru: "Подсказки", uz: "Tavsiyalar" },
+  "catalog.clear": { ru: "Сбросить фильтры", uz: "Filtrlarni tozalash" },
 
   // Order modal
   "order.title": { ru: "Оформить заказ", uz: "Buyurtma berish" },
   "order.comment": { ru: "Комментарий (необязательно)", uz: "Izoh (ixtiyoriy)" },
+  "order.address": { ru: "Адрес доставки (необязательно)", uz: "Yetkazib berish manzili (ixtiyoriy)" },
   "order.send": { ru: "Отправить заявку", uz: "Arizani yuborish" },
   "order.success": { ru: "Заявка отправлена!", uz: "Ariza yuborildi!" },
   "order.success.desc": { ru: "Мы свяжемся с вами в ближайшее время", uz: "Tez orada siz bilan bog'lanamiz" },
@@ -127,7 +145,27 @@ const LangContext = createContext<LangContextType>({
 });
 
 export const LangProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLang] = useState<Lang>("ru");
+  const [lang, setLangState] = useState<Lang>(() => {
+    try {
+      const saved = localStorage.getItem("lang");
+      return saved === "uz" || saved === "ru" ? saved : "ru";
+    } catch {
+      return "ru";
+    }
+  });
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try {
+      localStorage.setItem("lang", l);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "uz" ? "uz" : "ru";
+  }, [lang]);
 
   const t = (key: string): string => {
     return translations[key]?.[lang] ?? key;

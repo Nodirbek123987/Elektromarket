@@ -3,15 +3,21 @@ import { useLang } from "@/contexts/LangContext";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { useSeo } from "@/hooks/useSeo";
 
 const AboutPage = () => {
   const { t } = useLang();
+  useSeo({
+    title: "О компании Elektro-market — поставщик электротоваров в Ташкенте",
+    description: "Elektro-market — поставщик электротехнической продукции в Узбекистане: наконечники, инструменты, измерительные приборы, низковольтная продукция.",
+    path: "/about",
+  });
 
   const stats = [
     { icon: Building2, value: "2018", label: t("about.stat.since") },
     { icon: Users, value: "500+", label: t("about.stat.clients") },
     { icon: Award, value: "100%", label: t("about.stat.quality") },
-    { icon: TrendingUp, value: "1000+", label: t("about.stat.products") },
+    { icon: TrendingUp, value: "400+", label: t("about.stat.products") },
   ];
 
   return (

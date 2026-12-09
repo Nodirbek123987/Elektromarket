@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, Upload, Search, Pencil, Save, X, Loader2, ImagePlus, Link as LinkIcon, Settings, Eye, EyeOff } from "lucide-react";
 import staticProducts from "@/data/products-raw";
 import { useToast } from "@/hooks/use-toast";
+import { useSeo } from "@/hooks/useSeo";
 
 interface DBProduct {
   id: number;
@@ -423,6 +424,7 @@ const AdminDashboard = () => {
 };
 
 const AdminPage = () => {
+  useSeo({ title: "Админ-панель — Elektro-market", noindex: true, path: "/admin" });
   const [session, setSession] = useState<any>(null);
   const [checking, setChecking] = useState(true);
 

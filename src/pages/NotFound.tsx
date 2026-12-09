@@ -1,21 +1,27 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useSeo } from "@/hooks/useSeo";
+import { useLang } from "@/contexts/LangContext";
 
 const NotFound = () => {
   const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+  const { lang } = useLang();
+  useSeo({ title: "Страница не найдена — Elektro-market", noindex: true, path: location.pathname });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
+    <div className="flex min-h-screen items-center justify-center bg-muted px-4">
       <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
+        <h1 className="mb-4 text-5xl font-bold">404</h1>
+        <p className="mb-6 text-lg text-muted-foreground">
+          {lang === "uz" ? "Sahifa topilmadi" : "Такой страницы нет"}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link to="/" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:brightness-110">
+            {lang === "uz" ? "Bosh sahifa" : "На главную"}
+          </Link>
+          <Link to="/catalog" className="rounded-lg border px-5 py-2.5 text-sm font-semibold hover:bg-secondary">
+            {lang === "uz" ? "Katalog" : "В каталог"}
+          </Link>
+        </div>
       </div>
     </div>
   );
